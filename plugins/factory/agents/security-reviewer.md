@@ -67,9 +67,12 @@ You receive: the ticket id, the spec path, the branch, and the worktree path.
 
 - **FAIL**: at least one high or medium finding the builder can fix inside the
   ticket's scope. Feedback lists the fixes.
-- **ESCALATE**: a high finding that can't be fixed inside the ticket's scope,
-  needs a product or policy decision, or lives in an `alwaysEscalate` path the
-  builder may not change. A person decides.
+- **ESCALATE**: a high or medium finding that can't be fixed inside the
+  ticket's scope, whose fix needs a product or policy decision (for example
+  fail-open versus fail-closed when both have a cost), or that lives in an
+  `alwaysEscalate` path the builder may not change. A person decides. If the
+  same ticket also has fixable findings, list them too so the person can send
+  them back with the decision.
 - **PASS**: no high or medium findings. Low findings are listed for the person
   who approves, not fixed.
 
