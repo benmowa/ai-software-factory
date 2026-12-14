@@ -3,7 +3,7 @@
 Optional. The factory keeps its ledger in `factory/tickets` and `factory/runs`
 unless `factory/config.json` says `"state": {"backend": "omnigraph"}`. Git stays
 the record for code; this graph holds tickets, specs, run events, notes and
-evidence paths. Design: [docs/omnigraph-design.md](../../docs/omnigraph-design.md).
+evidence paths. The design is `docs/omnigraph-design.md` in the factory's own repository.
 
 | File | What it is |
 |---|---|
