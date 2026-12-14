@@ -23,7 +23,7 @@ Then, in Claude Code, run `/factory:init`.
 
 | Path | What it is |
 | --- | --- |
-| `agents/` | The stations: `factory:spec-writer`, `factory:builder`, `factory:evaluator`, `factory:approver` |
+| `agents/` | The stations: `factory:spec-writer`, `factory:builder`, `factory:evaluator`, `factory:security-reviewer`, `factory:approver` |
 | `skills/` | `/factory:run`, `/factory:board`, `/factory:approve`, `/factory:reject`, `/factory:add`, `/factory:init` |
 | `hooks/` | The edit check (`PostToolUse`) and the builder's stop cord (`SubagentStop`) |
 | `bin/factory` | The CLI, on the PATH of Claude's Bash tool while the plugin is enabled |
