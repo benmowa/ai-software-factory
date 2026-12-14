@@ -347,15 +347,20 @@ Only the instructions that need it change:
   the spec station and drop any ticket whose claim is lost. Give the
   spec-writer the ticket text. Handle merge exit 6. Run `factory reclaim` at
   preflight.
-- `builder`: record notes and discovered issues with `factory note`, on the
-  Omnigraph backend.
-- `evaluator`: record each screenshot with `factory evidence` and its verdict
-  with `factory event`.
+- `builder`: record its check results with `factory event`, and notes and
+  discovered issues with `factory note`. Never `factory set`.
+- `evaluator`: record each piece of evidence with `factory evidence`, and the
+  main reason for a FAIL with `factory note`. Never `factory set`. The verdict
+  itself stays the supervisor's `factory log <id> evaluate` event, so it is not
+  recorded twice.
 - `spec-writer`: the ticket text may arrive in the prompt, since ticket files
   are not maintained on the Omnigraph backend.
 - `init` skill: asks files or Omnigraph, and for Omnigraph runs `factory state
   init` (and `state import` if tickets exist).
-- `approve` skill: handles exit 6.
+- `approve` and `reject` skills: run as `person`; `approve` handles exit 6.
+
+On the files backend `note`, `event` and `evidence` record nothing and `claim`
+always succeeds, so the same instructions run the line exactly as before.
 
 ## Testing
 
@@ -369,6 +374,8 @@ Only the instructions that need it change:
   escalates the ticket, and an import/export round trip of the repository's own
   `factory/` that reproduces every file byte for byte. It skips if `omnigraph`
   is not installed.
+- `plugins/factory/test/templates.test.ts` keeps `templates/omnigraph`
+  identical to `factory/omnigraph`.
 - Run with `npm run test:factory`.
 
 ## What it costs
