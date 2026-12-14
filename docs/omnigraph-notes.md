@@ -160,6 +160,12 @@ Each was run against a scratch graph made with `omnigraph init`.
   (`scripts/local-tls-gateway.py`).
 - A server target derives the actor from its token. `--as` becomes an
   assertion, and a mismatch exits 4 (`actor_mismatch`).
+- `cluster apply --target <dir>` needs the directory to exist; a missing one
+  fails with `storage_root_invalid`. When the root is not the config folder,
+  start the server with `--cluster file:///absolute/root`.
+- `policy test` reads `version: 1` and `cases: [{id, actor, action, branch,
+  target_branch?, expect: allow|deny}]`, prints `policy tests passed: N
+  cases`, and has no `--json`.
 - Results of running it are recorded in the "Served mode" section of
   [omnigraph-design.md](omnigraph-design.md).
 

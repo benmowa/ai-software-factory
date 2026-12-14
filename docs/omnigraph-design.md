@@ -258,8 +258,8 @@ behavior today, unchanged.
 Every command accepts `--as <actor>` (`supervisor`, `builder`, `evaluator`,
 `approver`, `person`; default `$FACTORY_ACTOR`, else `person`). A local graph
 records it as the commit actor. In served mode it selects that role's server
-target, so the token decides the actor and the server refuses a mismatch. The
-files backend ignores it.
+target, so the token decides the actor, and a token used with another `--as`
+exits 4 (`actor_mismatch`, verified). The files backend ignores it.
 
 Exit codes are unchanged (3: git conflict, 4: checks fail). New ones: 5 means
 the claim is held elsewhere, 6 means a graph merge conflict (the ticket is
@@ -322,6 +322,22 @@ session every subagent shares one environment, so all tokens are readable by
 every agent. The tokens then separate roles in the record and catch mistakes,
 but they are not a trust boundary. That needs each role in its own process with
 only its own token.
+
+Verified locally with 0.18.1 (cluster root in a scratch directory, the server,
+the cookbooks' TLS gateway, five role targets):
+
+- `omnigraph policy test` passes all 16 cases in `policies/policy.tests.yaml`.
+- `factory state import --as person` loaded the repository's 12 tickets.
+- T-012 ran claim (a second claim exited 5), specced, building (opened
+  `ticket/T-012`), builder notes and an issue on the branch, evaluator
+  evidence and event on the branch, approved, then `factory merge --as
+  supervisor`: the graph merge commit's actor is `approver`, and the merge
+  event lists the branch's four commits with actors `builder` and `evaluator`.
+- Refused by the server: `factory set --as builder` and `factory claim --as
+  builder` (`change` on `main`), and a builder's `branch merge` (403).
+
+Not verified: a shared host, object storage, OIDC credentials, and live policy
+changes with `cluster apply` through a running server.
 
 ## Agents and skills
 
