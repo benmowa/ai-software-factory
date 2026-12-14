@@ -366,7 +366,8 @@ function report(): void {
     const cost = existsSync(costFile)
       ? Number((JSON.parse(readFileSync(costFile, "utf8")) as { total_cost_usd?: number }).total_cost_usd ?? 0)
       : undefined;
-    return { ticket: r.ticket, outcome: r.outcome ?? "in progress", rounds, evaluatorFails: fails, minutes, cost };
+    const securityFails = r.events.filter((e) => e.stage === "security" && e.verdict !== "PASS").length;
+    return { ticket: r.ticket, outcome: r.outcome ?? "in progress", rounds, evaluatorFails: fails, securityFails, minutes, cost };
   });
 
   console.table(
@@ -375,6 +376,7 @@ function report(): void {
       outcome: r.outcome,
       rounds: r.rounds,
       "eval fails": r.evaluatorFails,
+      "security fails": r.securityFails,
       minutes: r.minutes?.toFixed(1) ?? "",
       "cost (usd)": r.cost?.toFixed(2) ?? "",
     })),

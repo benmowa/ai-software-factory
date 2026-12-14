@@ -96,7 +96,10 @@ flowchart LR
   S --> B[Build<br/>builder in its own worktree]
   B --> I[Inspect<br/>evaluator]
   I -- "FAIL, rounds left" --> B
-  I -- PASS --> A[Approve<br/>approver]
+  I -- PASS --> SR[Security<br/>security-reviewer]
+  SR -- "FAIL, rounds left" --> B
+  SR -- "ESCALATE, or FAIL out of rounds" --> H
+  SR -- PASS --> A[Approve<br/>approver]
   A -- MERGE --> Q[Merge queue<br/>one branch at a time]
   Q -- conflict --> B
   Q --> M([Merged to main])
@@ -116,6 +119,7 @@ that runs strictly one at a time.
 | Spec | [`spec-writer`](plugins/factory/agents/spec-writer.md) | opus | Only `factory/specs/<id>.md` | A spec with 3 to 6 acceptance criteria, each saying how it will be checked |
 | Build | [`builder`](plugins/factory/agents/builder.md) | sonnet | Its own worktree (`isolation: worktree`) | A commit on its branch and a fixed-format report |
 | Inspect | [`evaluator`](plugins/factory/agents/evaluator.md) | opus | Nothing (read-only) | A PASS or FAIL verdict as JSON, with evidence and numbered fixes |
+| Security | [`security-reviewer`](plugins/factory/agents/security-reviewer.md) | opus | Nothing (read-only) | PASS, FAIL or ESCALATE as JSON, with findings by severity and numbered fixes |
 | Approve | [`approver`](plugins/factory/agents/approver.md) | opus | Nothing (read-only) | MERGE or ESCALATE, with a one-sentence reason |
 | Merge | `factory merge` (the CLI) | none | `main` | A merge commit, or exit code 3 (conflict) or 4 (checks fail) |
 | Supervise | [`/factory:run`](plugins/factory/skills/run/SKILL.md) | your session | `factory/`, only through the CLI | The board and a one-line result per ticket |
@@ -222,6 +226,7 @@ is cheaper and earlier than the one after it.
 | Edit check | After every `Write` or `Edit` by any agent | Whatever the `editChecks` in `factory/config.json` catch. Here: type errors in `.ts` files and syntax errors in `.js` files. Exit code 2 sends the error straight back to the agent that made the edit. | [`check-edit.sh`](plugins/factory/hooks/check-edit.sh) |
 | Stop cord | When a builder tries to finish | Uncommitted work, or the `check` command failing. The hook blocks the builder up to 3 times, then lets it stop with a failing report so the line escalates instead of looping. | [`builder-gate.sh`](plugins/factory/hooks/builder-gate.sh) |
 | Inspection | After every build | Criteria without real evidence, broken layout, removed features, weakened tests, unrelated changes | [`evaluator.md`](plugins/factory/agents/evaluator.md) |
+| Security review | After every inspection PASS | Missing auth or tenant checks, unvalidated input, secrets or personal data in code, logs or responses, tables without access control, fail-open or lock-out failure modes, CORS or rate limits wider than needed, risky new dependencies | [`security-reviewer.md`](plugins/factory/agents/security-reviewer.md) |
 | Hard rules | Before approval | Changes to `alwaysEscalate` paths, deleted files, diffs over `maxDiffLines`, edited migrations, new migrations matching the destructive pattern (here `DROP`, `RENAME` or `DELETE`) | `escalationCheck` in [`cli.ts`](plugins/factory/scripts/cli.ts) |
 | Judgment | Before approval | Scope creep, data or security risk | [`approver.md`](plugins/factory/agents/approver.md) |
 | Merge queue | At merge | Two good branches that break each other | `merge` in [`cli.ts`](plugins/factory/scripts/cli.ts) |
